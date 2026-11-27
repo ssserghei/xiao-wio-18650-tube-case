@@ -6,7 +6,7 @@
 # Script output
 __pycache__/
 gui_save.log
-renders/*.log
+**/renders/*.log
 
 # Original full-size photos; resized copies without metadata live in media/prototype-1
 media/001_Atempt/
@@ -16,3 +16,6 @@ media/prototype-2/IMG_*.jpg
 *.gcode
 *.bgcode
 *.3mf
+
+# Saved third-party web pages used as references for the antenna clip
+moxon-868-clip/Reference/

@@ -63,6 +63,10 @@ The lattice sleeve with its print skirt, the chassis with the cell, boards and w
   <img src="media/prototype-2/usb-disc-closed.jpg" width="32%" alt="USB-C disc closed">
 </p>
 
+## Moxon antenna clip
+
+[`moxon-868-clip/`](moxon-868-clip/) holds a directional 868 MHz Moxon antenna that clips onto the antenna end of this case in place of the whip. It is two printed parts and leaves the lanyard lug free. It is modelled, checked against the case model and ready to print, but not printed or tuned yet.
+
 ## Features
 
 - **Flush body, Ø35.4 mm over the ribs.** No steps or exposed thread; only a thin seam at the antenna end.
