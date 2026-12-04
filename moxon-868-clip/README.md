@@ -42,6 +42,37 @@ All dimensions are in mm, measured between wire centres.
 
 Mobilefish's 4NEC2 design for 868 MHz with 1.8 mm wire gives a noticeably different set: A 117.65, B 17.33, C 3.43, D 24.76, E 45.53. Treat both as starting points. Cut the tails 2-3 mm long and trim them while watching SWR on a NanoVNA, until the minimum sits at 868-869 MHz. Trimming the tails widens gap C.
 
+### Measured: round 1 (2026-12-04, LiteVNA64, NanoVNA Saver 0.7.3)
+
+The first frame, built with Cebik's 1.5 mm values (A 123.5, B 15.3, C 6.8, D 24.0), was measured on its own, held in the air:
+
+- **Resonance:** the SWR minimum is **1.09 at 821 MHz**, at 54 − j1 Ω. The shape is right, but the antenna is electrically about 6 % too long. The PETG grooves around the wire slow the wave; Constantine's dimensions are corrected for this, and these were not.
+- **At 869.618 MHz** (the frequency in use): SWR 1.83, return loss −10.6 dB, impedance 82 + j23 Ω.
+
+The frame is therefore rebuilt scaled by 0.952: **A 117.6, B 14.6, C 6.5, D 22.8, E 43.9 mm**. That should resonate near 862 MHz, deliberately a little low, because the tails can only be filed shorter. File the driven element's tails up to 869.6 MHz; the files are in `Antennas/AntenneTest/` outside this repository.
+
+Tuning the round 1 frame by filing the tails, with each step measured on the same setup:
+
+| Step | SWR minimum | SWR at 869.618 MHz | Impedance at 869.618 MHz, Ω |
+|---|---|---|---|
+| as built | 1.09 at 820.6 MHz | 1.83 | 82 + j23 |
+| driven tails −1 mm each | 1.11 at 835.0 MHz | 1.46 | 69 + j12 |
+| reflector tails −2 mm each | 1.03 at 840.3 MHz | 1.44 | 64 + j15 |
+| driven −1 mm, reflector −3 mm more | 1.19 at 866.7 MHz | **1.19** | 46 + j7 |
+
+- **Result:** after −2 mm on each driven tail and −5 mm on each reflector tail, the SWR is 1.19 at 869.618 MHz, and 1.5 or less from 850 to 887 MHz.
+- **Sensitivity:** about 14 MHz per mm of each driven tail and about 2.7 MHz per mm of each reflector tail.
+- **Proportions:** the gaps grew to about 14 mm, away from the Moxon's proportions, so the front-to-back ratio may be below theory. It is not measured yet.
+
+In the rebuilt frame the tail grooves run 3 mm past the nominal tail ends (`TailGrooveExtra`), so the wire you cut, not the plastic, sets each tail; 0.5 mm of wall stays between facing groove ends. Straight lengths to cut, along the wire centre line, bends included:
+
+- **Driven element:** two halves of 71.8 mm each, from the 1 mm feed gap to the tail tip.
+- **Reflector:** one piece of 161.1 mm.
+
+Cut at these lengths and file the driven tails up to frequency, in steps of 0.3-0.5 mm.
+
+The sleeve balun does not set the frequency. It only stops current on the outside of the coax. Shortening or lengthening it detunes the choke, and the reading then wanders with the cable and your hand, but it does not move the antenna's resonance. Tune with the element tails.
+
 Wire: bare solid copper, 1.5 mm as in Constantine's design. framboise314 used 1.7 mm mains-cable core in the same grooves. For a different wire, set `WireDiameter` in the sheet; the grooves are wire + 0.1 mm. Flat-filed tips make the gap precise.
 
 ## Feed
@@ -100,7 +131,7 @@ The lanyard lug stays free. Nothing on the case changes.
 
 **What holds it.** The plug passes through the plate and stops it sliding sideways. The coax lies in the frame's groove and is screwed to the jack, so the clip cannot lift off either. Unscrew the plug to take the antenna off.
 
-**Size.** The antenna rises 131 mm above the rear face and reaches 56 mm beyond the case side. The frame is lifted 25 mm (`FrameLift`): its lower wire is 4.4 mm above the rear face, so no element runs alongside the battery or the internal antenna cable on the -Y side. The reflector bar runs on below the frame as a tongue into the mount's channel. Wire centres: Moxon A 123.5, E 46.1. Printed volume is 4.4 + 9.5 cm³, about 17.6 g solid.
+**Size.** The antenna rises 128 mm above the rear face and reaches 54 mm beyond the case side. The frame is lifted 25 mm (`FrameLift`): its lower wire is 4.4 mm above the rear face, so no element runs alongside the battery or the internal antenna cable on the -Y side. The reflector bar runs on below the frame as a tongue into the mount's channel. Wire centres: Moxon A 117.6, E 43.9. Printed volume is 4.4 + 9.3 cm³, about 17.4 g solid.
 
 ### Print
 
@@ -109,17 +140,17 @@ STL files in `stl/`, already in print orientation:
 | File | Size, mm | Orientation |
 |---|---|---|
 | `moxon_868_clip_mount.stl` | 39.2 × 35.6 × 16.0 | plate down, skirt and channel rising |
-| `moxon_868_clip_frame.stl` | 143.8 × 67.3 × 7.8 | wire side down, grooves open onto the bed |
+| `moxon_868_clip_frame.stl` | 140.8 × 65.2 × 7.8 | wire side down, grooves open onto the bed |
 
 - **Supports:** none needed. Neither part has a face pointing down off the bed.
 - **Settings:** PETG, 0.2 mm layers, 40 % infill (as Constantine), 3 perimeters, 3 mm brim, elephant-foot compensation on. The groove mouths are on the bed, and a squashed first layer would narrow them.
-- **Slicer check:** PrusaSlicer 2.9.6 reports both meshes manifold and raises no stability warnings. With the Creality Ender-3 and Generic PETG profiles it estimates 1 h 26 min and 11.5 g for the frame, and 41 min and 5.3 g for the mount.
+- **Slicer check:** PrusaSlicer 2.9.6 reports both meshes manifold and raises no stability warnings. With the Creality Ender-3 and Generic PETG profiles it estimates 1 h 25 min and 11.3 g for the frame, and 41 min and 5.3 g for the mount.
 - **Material:** use PETG for the frame. The plastic beside the wire shifts the tuning, and Constantine's figures are for PETG.
 
 ### Assembly
 
 1. Bend the wire into the grooves from the middle of each element outwards. Leave the tails 2 to 3 mm long and fix them with a few drops of glue.
-2. Make the balun on the coax (see Feed), then solder the coax in the feed pocket, out of the frame so the PETG does not melt. The centre conductor goes to one half of the driven element and the braid to the other. Press the cable into its channel. About 9.5 cm of coax runs from the plug to the feed; a 15 cm pigtail is enough.
+2. Make the balun on the coax (see Feed), then solder the coax in the feed pocket, out of the frame so the PETG does not melt. The centre conductor goes to one half of the driven element and the braid to the other. Press the cable into its channel. About 9.2 cm of coax runs from the plug to the feed; a 15 cm pigtail is enough.
 3. Slide the reflector tongue into the mount's channel, towards the case, and glue it with epoxy.
 4. Push the skirt over the rear end along the case axis, with the plug passing through the plate. Screw the plug on.
 5. Trim the tails with a NanoVNA on the coax until the SWR minimum is at 868-869 MHz.
@@ -150,7 +181,7 @@ These are geometry checks against the case model and envelope dummies. They are 
 
 Still open:
 - The plug length (28 mm assumed) sets how high the boom sits. The bulkhead type (SMA or RP-SMA) decides which pigtail to buy.
-- The PETG frame sits next to the wire and lowers the resonance a little: expect to trim. Constantine corrected his dimensions for PETG, but they are only in his STL, not in his text. These are plain Cebik values, so cut the tails long and file them down on the NanoVNA.
+- The 0.952 scale comes from one measurement of one frame. Expect to file the tails, and measure again after each step.
 
 ## Sources
 

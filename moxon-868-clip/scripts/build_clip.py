@@ -36,9 +36,12 @@ V = App.Vector
 
 # Inputs, in mm. Case interface values are read off the case model.
 DEFAULTS = [
-    ("Moxon (Cebik equations, 868 MHz, 1.5 mm wire, wire centres)", None),
-    ("MoxonA", 123.5), ("MoxonB", 15.3), ("MoxonC", 6.8), ("MoxonD", 24.0),
-    ("WireDiameter", 1.5), ("WireBendRadius", 2.5), ("FeedGap", 1.0),
+    # Cebik's 1.5 mm wire values (A 123.5, B 15.3, C 6.8, D 24.0) resonated at 821 MHz in the PETG
+    # frame (round 1, 2026-12-04), so they are scaled by 0.952 to land near 862 MHz, below
+    # 869.6, leaving the tails to be filed up to frequency.
+    ("Moxon, 868 MHz: Cebik x 0.952 for PETG (round 1 resonated at 821 MHz), wire centres", None),
+    ("MoxonA", 117.6), ("MoxonB", 14.6), ("MoxonC", 6.5), ("MoxonD", 22.8),
+    ("WireDiameter", 1.5), ("WireBendRadius", 2.5), ("FeedGap", 1.0), ("TailGrooveExtra", 3.0),
     ("Coax and sleeve balun (RG316)", None),
     ("CableDiameter", 2.5), ("BalunDiameter", 4.0), ("BalunLength", 59.6), ("FeedLead", 8.0),
     ("CableChannel", 4.4), ("CableBendRadius", 12.0), ("RampLength", 15.0), ("FeedBossWidth", 12.0),
@@ -298,7 +301,16 @@ def build_frame(p, g):
         "drv_bot": [(y_drv, z_mid + gap + lift), (y_drv, z_bot), (y_drv + b, z_bot)],
         "ref": [(y_ref - d, z_top), (y_ref, z_top), (y_ref, z_bot), (y_ref - d, z_bot)],
     }
-    for pts in paths.values():
+    # The tail grooves run TailGrooveExtra past the nominal tail ends, so the cut wire, not the
+    # plastic, sets the tail length; a 0.5 mm wall at least stays between facing groove ends.
+    extra = min(p["TailGrooveExtra"], (p["MoxonC"] - 0.5) / 2.0)
+    g["tail_groove_extra"] = extra
+    grooves = {
+        "drv_top": paths["drv_top"][:-1] + [(y_drv + b + extra, z_top)],
+        "drv_bot": paths["drv_bot"][:-1] + [(y_drv + b + extra, z_bot)],
+        "ref": [(y_ref - d - extra, z_top)] + paths["ref"][1:-1] + [(y_ref - d - extra, z_bot)],
+    }
+    for pts in grooves.values():
         frame = frame.cut(roofed_groove(rounded_path(pts, p["WireBendRadius"], x_wire), groove_w, x_bed))
 
     # Coax channel on the boom's top face, wide enough for the balun and its heat-shrink.
@@ -328,6 +340,9 @@ def build_frame(p, g):
         piece = tube(rounded_path(pts, p["WireBendRadius"], x_wire), p["WireDiameter"])
         wire = piece if wire is None else wire.fuse(piece)
     shapes["MoxonWire"] = wire
+    # Straight lengths to cut, along the wire centre line (each 90-degree bend included).
+    g["cut_driven_half"] = rounded_path(wire_pts["drv_top"], p["WireBendRadius"], x_wire).Length
+    g["cut_reflector"] = rounded_path(wire_pts["ref"], p["WireBendRadius"], x_wire).Length
     top_run = rounded_path([(p["SmaY"], g["plug_top"])] + cable_pts[1:], p["CableBendRadius"], x_top)
     slope = Part.LineSegment(V(x_top, ramp_far, z_mid), V(x_feed, ramp_near, z_mid)).toShape()
     tip = Part.LineSegment(V(x_feed, ramp_near, z_mid), V(x_feed, feed_end, z_mid)).toShape()
